@@ -1,0 +1,247 @@
+---
+title: 'Practical work: formulate an ecological question and collect the data to answer it'
+subtitle: "Estudo da área das folhas em diferentes espécies de árvores"
+author: "Group AI: Lara Ribeiro, Maria Folque e Maria Lopes"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+toc: true
+number-sections: true
+colorlinks: true
+format:
+  html: 
+    code-fold: true
+    html-math-method: katex
+    self-contained: true
+  pdf: 
+    geometry: 
+      - top=30mm
+      - left=20mm
+  docx: default
+editor: visual
+csl: mee.csl
+bibliography: ENrefs.bib
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Introduction (3/20)
+
+As folhas desempenham um papel fundamental no funcionamento das plantas, sendo responsáveis por processos essenciais como a fotossíntese, a transpiração e a respiração. Entre as suas características morfológicas, a área foliar destaca-se como um importante traço funcional, influenciando a capacidade de captação de luz, a eficiência no uso da água e o desempenho fisiológico das plantas. Por este motivo, a área das folhas varia consideravelmente entre espécies, refletindo adaptações a diferentes condições ambientais e estratégias ecológicas.
+
+A comparação da área foliar entre espécies permite compreender de que forma a morfologia das folhas está associada às características próprias de cada espécie. Embora fatores como a disponibilidade de água, a exposição à luz solar ou o estado de desenvolvimento da planta possam influenciar a dimensão das folhas, espera-se que existam diferenças consistentes entre espécies devido às suas características morfológicas e evolutivas.
+
+Neste estudo foram analisadas folhas de quatro espécies arbóreas - Plátano (*Platanus × hispanica*), Tília (*Tilia* sp.), Eucalipto (*Eucalyptus* sp.) e Choupo-negro (*Populus nigra*) - recolhidas no Jardim do Campo Grande, em Lisboa.
+
+A questão de investigação consistiu em avaliar se a área foliar depende da espécie de árvore. Para responder a esta questão, comparou-se a área das folhas entre as diferentes espécies, analisando também a relação entre o comprimento e a área foliar e a eventual influência da presença de danos nas folhas.
+
+## Indicating references
+
+-   @Schrader
+
+-   @Diaz
+
+-   @Wright
+
+## The question (1/20)
+
+A área das folhas depende da espécie de árvore?
+
+## The data (1/20)
+
+*Provide the file names you handed in*
+
+-   the data .xlsx: GroupAI_EN2026PW
+-   the metadata .txt: GroupAI_EN2026PW
+-   this report compiled as a .pdf (preferred): PracticalWork_GroupAI_EN2026
+
+*Describe the variables collected, explaining clearly what they are*
+
+-   Y response (continuous): área foliar - superfície da folha, expressa em centímetros quadrados.
+
+-   X1 explanatory (binary): presença de danos - indica se a folha apresenta ou não danos visíveis, assumindo duas categorias: "sim" ou "não".
+
+-   X2 explanatory (categorical): espécie da árvore - espécie arbórea a que pertence cada folha, com quatro categorias: Plátano, Tília, Eucalipto e Choupo-negro.
+
+-   X3 explanatory (continuous): comprimento da folha - distância entre a base e o ápice da folha, medida em centímetros.
+
+# Methods (3/20)
+
+A amostragem das folhas foi realizada no dia 20 de outubro, entre as 11h45 e as 12h45, no Jardim do Campo Grande, em Lisboa. Para cada espécie, foram selecionadas aleatoriamente cinco árvores em diferentes zonas do jardim, com aproximadamente o mesmo tamanho e em estados semelhantes. De cada árvore foram recolhidas aleatoriamente seis folhas do solo, sob a respetiva copa, sem seleção com base no tamanho, cor ou estado de conservação. No total foram recolhidas 120 folhas, correspondendo a 30 folhas por espécie.
+
+As folhas recolhidas foram armazenadas em sacos identificados com a espécie e o número da árvore correspondente. Este procedimento garantiu a rastreabilidade das amostras e permitiu distinguir as folhas provenientes de diferentes árvores durante as medições subsequentes. Anotou-se se apresentavam danos ou não, mediu-se o seu comprimento com uma fita métrica e determinou-se a sua área com recurso à app Petiole pro ou, quando a folha tinha dimensão superior à da escala usada pela app, através do seu contorno em papel quadriculado e cálculo da área.
+
+De forma a minimizar potenciais fatores de confusão, todas as amostras foram recolhidas no mesmo jardim e durante o mesmo período, sob condições ambientais semelhantes. Como as folhas foram recolhidas do solo, algumas fontes de variação não puderam ser controladas. Em particular, a posição original de cada folha na copa, o tempo de permanência no solo e diferenças no grau de decomposição ou no teor de humidade poderão ter influenciado o estado das folhas e devem ser considerados na interpretação dos resultados.
+
+## Read the data in (1/20)
+
+```{r}
+library(readxl)
+folhas <- read_excel("GroupAI_EN2026PW.xlsx")
+```
+
+# Exploratory Data Analysis (4/20)
+
+```{r}
+# ver os dados
+head(folhas)
+str(folhas)
+summary(folhas)
+```
+
+```{r}
+pla <- subset(folhas, especie == "Plátano")
+til <- subset(folhas, especie == "Tília")
+euc <- subset(folhas, especie == "Eucalipto")
+cho <- subset(folhas, especie == "Choupo-negro")
+```
+
+```{r}
+# Área das folhas por árvore
+
+par(mfrow=c(2,2))
+
+boxplot(area ~ arvore, data=pla,xlab="Árvore",ylab="Área da folha (cm²)",
+        main="Área das folhas por Plátano",col="sienna")
+
+boxplot(area ~ arvore,data=til,xlab="Árvore",ylab="Área da folha (cm²)",
+        main="Área das folhas por Tília",col="yellowgreen")
+
+boxplot(area ~ arvore,data=euc,xlab="Árvore",ylab="Área da folha (cm²)",
+        main="Área das folhas por Eucalipto",col="lightgreen")
+
+boxplot(area ~ arvore,data=cho,xlab="Árvore",ylab="Área da folha (cm²)",
+        main="Área das folhas por Choupo-negro",col="darkgreen")
+
+```
+
+```{r}
+# Área das folhas por espécie
+
+boxplot(area ~ especie,data=folhas,col=c("darkgreen","lightgreen","sienna","yellowgreen"),ylab = "Área da folha (cm²)",main = "Área das folhas por espécie")
+
+stripchart(area ~ especie,data=folhas,vertical=TRUE,method="jitter",pch=16,col=rgb(0,0,0,0.4),add=TRUE)
+```
+
+```{r}
+# Área das folhas danificadas vs não danificadas
+
+boxplot(area ~ danos + especie,data=folhas,col=c("green","red"),xaxt="n",
+        las=2,xlab="Espécie",ylab="Área da folha (cm²)",main="Área das folhas danificadas e não danificadas por espécie")
+
+esp <- levels(factor(folhas$especie))
+axis(1,at=seq(1.5,by=2,length.out=length(esp)),labels=esp,tick=FALSE)
+
+legend("topright",legend=c("Não danificadas","Danificadas"),fill=c("green","red"))
+```
+
+```{r}
+# Comprimento das folhas por espécie
+
+boxplot(comprimento ~ especie,data=folhas,col=c("darkgreen","lightgreen","sienna","yellowgreen"),xlab="Espécie",ylab="Comprimento da folha (cm)",main="Comprimento das folhas por espécie")
+
+stripchart(comprimento ~ especie,data=folhas,vertical=TRUE,method="jitter",pch=16,col=rgb(0,0,0,0.4),add=TRUE)
+```
+
+```{r}
+# Área vs comprimento   
+
+plot(area ~ comprimento,data=folhas,type = "n",xlab="Comprimento (cm)",ylab="Área (cm²)",main="Área vs Comprimento das folhas por espécie")
+
+points(pla$comprimento, pla$area, col="sienna",pch=16)
+points(til$comprimento, til$area, col="yellowgreen",pch=16)
+points(cho$comprimento, cho$area, col="darkgreen",pch=16)
+points(euc$comprimento, euc$area, col="lightgreen",pch=16)
+
+
+abline(lm(area ~ comprimento, data=pla), col="sienna",lwd=2)
+abline(lm(area ~ comprimento, data=til), col="yellowgreen",lwd=2)
+abline(lm(area ~ comprimento, data=cho), col="darkgreen",lwd=2)
+abline(lm(area ~ comprimento, data=euc), col="lightgreen",lwd=2)
+
+legend("topleft",legend = c("Plátano","Tília","Choupo-negro","Eucalipto"),
+       col=c("sienna","yellowgreen","darkgreen","lightgreen"),pch=16,lwd=2)
+```
+
+```{r}
+# Testes de hipóteses
+
+
+# ANOVA
+# Modelo com a área transformada
+modelo <- aov(log(area) ~ factor(especie),data=folhas)
+
+# Pressupostos
+par(mfrow=c(1,2))
+plot(modelo,which=1)    # resíduos vs ajustados
+plot(modelo,which=2)    # QQ-plot
+par(mfrow=c(1,1))
+
+shapiro.test(residuals(modelo))
+bartlett.test(log(area) ~ factor(especie),data=folhas) # falha, porque as variâncias não são iguais
+
+
+# Por isso, procedemos à Welch ANOVA (não assume variâncias iguais)
+oneway.test(log(area) ~ factor(especie),data=folhas,var.equal=FALSE)
+
+
+# Kruskal-Wallis (confirmar resultado da Welch ANOVA)
+kruskal.test(area ~ factor(especie),data=folhas)
+
+pairwise.wilcox.test(folhas$area,folhas$especie,p.adjust.method="bonferroni")
+```
+
+```{r}
+# Multiple regression analysis
+
+folhas$especie <- factor(folhas$especie)
+folhas$Danos <- factor(folhas$danos)
+folhas$logA <- log(folhas$area)
+
+# Modelo
+m <- lm(logA ~ comprimento + especie + danos,data=folhas)
+summary(m)   
+anova(m) 
+
+# Pressupostos 
+par(mfrow=c(2,2));plot(m);par(mfrow=c(1,1))
+shapiro.test(residuals(m))
+```
+
+# Discussion (4/20)
+
+Com base nos resultados, verificou-se que a área foliar varia de forma significativa entre as quatro espécies. As folhas de Plátano apresentam as maiores áreas, seguidas das folhas de Tília, depois as de Choupo-negro e finalmente as folhas de Eucalipto, com as menores áreas. Existe grande variância na área das folhas dos Plátanos e das Tílias, o que pode significar que foram recolhidas folhas de diferentes lugares da copa (com mais ou menos exposição solar) ou com diferentes graus de desenvolvimento, algo que não se pôde controlar dado que as folhas foram apanhadas do solo.
+
+O comprimento e a área das folhas são, no geral, diretamente proporcionais, ou seja, um comprimento maior significa uma maior área. Esta relação é mais acentuada no Plátano e na Tília, mas pouco linear no Eucalipto, pois mesmo para comprimentos maiores a área das folhas é reduzida. Isto deve-se ao facto de as folhas de eucalipto serem estreitas, por isso nem sempre o aumento do tamanho da folha é acompanhado por um aumento proporcional da sua área. Por outro lado, as folhas de Plátano, Tília e Choupo-negro são largas, pelo que o aumento do comprimento da folha se reflete numa maior área.
+
+As folhas com danos não afetaram a estimativa correta da área foliar, pois estavam suficientemente intactas para que não houvesse uma discrepância significativa entre as áreas de folhas danificadas e não danificadas.
+
+A Welch ANOVA e o teste de Kruskal-Wallis confirmaram que a área das folhas varia significativamente entre as quatro espécies estudadas. O Pairwise Wilcox test revelou que quase todas as espécies diferem entre si, exceto o par Plátano e Tília. A multiple regression analysis mostrou que a área foliar é determinada pela espécie e pelo comprimento da folha, enquanto que os danos não têm um efeito significativo.
+
+## Answering the question (1/20)
+
+Os resultados obtidos forneceram informação relevante para responder à questão ecológica. A análise estatística evidenciou diferenças estatisticamente significativas na área foliar entre as quatro espécies, conduzindo à rejeição da hipótese nula. Desta forma, concluímos que a área das folhas depende da espécie de árvore.
+
+Além disso, os resultados são concordantes com estudos realizados sobre a morfologia foliar, segundo os quais o comprimento e a forma das folhas são determinantes da área foliar (@Schrader; @Diaz)
+
+## If repeating the work (1/20)
+
+Caso este estudo fosse repetido, procuraríamos melhorar os procedimentos de amostragem e de recolha de dados. Em particular, evitaríamos armazenar as folhas durante períodos prolongados e realizaríamos as medições o mais rapidamente possível após a recolha. Esta abordagem reduziria a deterioração ou deformação das folhas, facilitando medições mais rigorosas.
+
+Procuraríamos também aumentar a dimensão da amostra, incluindo um maior número de árvores por espécie. Esta alteração permitiria obter uma amostra mais representativa e reduzir potenciais enviesamentos associados à amostragem.
+
+Além disso, este estudo levanta novas questões de investigação. Por exemplo, seria interessante avaliar se a área foliar varia em função de fatores ambientais, como a exposição à luz solar ou a disponibilidade de água. Poderia ainda ser explorada a influência da forma da folha na relação entre o comprimento e a área foliar, bem como a existência de diferenças na frequência de danos foliares entre espécies. Estas investigações poderão contribuir para uma melhor compreensão dos fatores que influenciam a morfologia foliar e das estratégias ecológicas das diferentes espécies.
+
+# Data collection
+
+![](images/clipboard-3118144827.png)
+
+![](images/clipboard-2700375682.png)
+
+![](images/clipboard-4228989862.png)
+
+![](images/clipboard-1261515200.png)
+
+![](images/clipboard-2847884429.png)
+
+# References (1/20)

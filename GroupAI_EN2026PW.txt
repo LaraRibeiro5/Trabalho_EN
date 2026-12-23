@@ -1,0 +1,13 @@
+Estudo da área das folhas em diferentes espécies
+A área das folhas depende da espécie de árvore?
+Lara Ribeiro 63028, Maria Folque 63480, Maria Lopes 61947
+Jardim do Campo Grande, Lisboa, Portugal
+20-10-2026
+ID_folha,especie,arvore,danos,comprimento,area
+identificação da folha
+espécie de árvore a que pertence a folha
+identificação da árvore de onde provém a folha
+presença ou ausência de danos na folha
+comprimento da folha
+área da folha
+120
